@@ -4,16 +4,47 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
-<title>RITA: seu painel</title>
+<title>RITA: entrar no seu painel</title>
+<script src="https://accounts.google.com/gsi/client" async></script>
 <style>
-body{font-family:system-ui,sans-serif;margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#f6f4f1;color:#2b2b2b}
-.caixa{text-align:center;padding:24px}
+body{margin:0;background:#f7f8f5;color:#17302e;font:16px/1.45 "Segoe UI",system-ui,sans-serif}
+.caixa{max-width:420px;margin:0 auto;padding:56px 24px}
+.marca{font:600 40px/1 Georgia,"Times New Roman",serif;letter-spacing:.08em;color:#123f3c}
+.traco{width:44px;height:2px;background:#cd7f4c;margin:16px 0 14px}
+.sub{color:#54645f;font-size:15px;margin:0 0 36px}
+.cartao{background:#fff;border-radius:16px;padding:28px 24px;box-shadow:0 1px 2px #123f3c0f,0 6px 22px #123f3c0d}
+h1{font:600 24px Georgia,"Times New Roman",serif;margin:0 0 10px}
+.quem{color:#54645f;font-size:15px;margin:0 0 22px;overflow-wrap:anywhere}
+#botao{min-height:44px;display:flex;justify-content:center}
+.rodape{margin-top:28px;font-size:13px;text-align:center}.rodape a{color:#54645f}
 </style>
 </head>
 <body>
 <div class="caixa">
-<h1>RITA: seu painel</h1>
-<p>Página em preparação.</p>
+<div class="marca">RITA</div><div class="traco"></div>
+<p class="sub">Atendimento, gestão e inteligência para o seu consultório</p>
+<div class="cartao">
+<h1>Seu painel</h1>
+<p class="quem" id="aviso">Toque no botão abaixo e escolha a conta Google que está liberada para o seu painel.</p>
+<div id="g_id_onload"
+  data-client_id="656222202337-jjl7qq1af3lbdnoo22cb1v481ugiggmn.apps.googleusercontent.com"
+  data-callback="entrou"
+  data-auto_prompt="false"></div>
+<div id="botao" class="g_id_signin" data-type="standard" data-text="signin_with" data-locale="pt-BR" data-size="large" data-shape="pill" data-width="300"></div>
+<form id="envio" method="post" action="https://script.google.com/macros/s/AKfycbym2uuKs9dKy106VKxSS0qgR68Ab92_LNNPoVRI5dxYnwg-txxI-htUFAtGTjVeqiSmVg/exec" target="_top">
+<input type="hidden" name="t" id="cracha">
+</form>
 </div>
+<p class="rodape"><a href="privacidade.html">Política de privacidade</a></p>
+</div>
+<script>
+// Depois que a pessoa escolhe a conta, o Google entrega o cracha (identity token).
+// A pagina so repassa o cracha para o projeto B (conferencia), igual a pagina de entrada antiga. Nao le nem guarda nada.
+function entrou(resp) {
+  document.getElementById('aviso').textContent = 'Abrindo o seu painel...';
+  document.getElementById('cracha').value = resp.credential;
+  document.getElementById('envio').submit();
+}
+</script>
 </body>
 </html>
