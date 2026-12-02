@@ -39,11 +39,24 @@ h1{font:600 24px Georgia,"Times New Roman",serif;margin:0 0 10px}
 </div>
 <script>
 // Depois que a pessoa escolhe a conta, o Google entrega o cracha (identity token).
-// A pagina so repassa o cracha para o projeto B (conferencia), igual a pagina de entrada antiga. Nao le nem guarda nada.
+// 02/12/2026: o cracha vai para o projeto B por baixo dos panos (fetch, sem cookies do Google) e o painel aparece AQUI,
+// sem abrir script.google.com no navegador (no celular com varias contas Google isso dava tela branca).
+// Se a busca falhar, cai no jeito antigo (formulario). Nao le nem guarda nada.
 function entrou(resp) {
-  document.getElementById('aviso').textContent = 'Abrindo o seu painel...';
+  var aviso = document.getElementById('aviso');
+  aviso.textContent = 'Abrindo o seu painel...';
   document.getElementById('cracha').value = resp.credential;
-  document.getElementById('envio').submit();
+  var url = document.getElementById('envio').action;
+  var corpo = new URLSearchParams({ t: resp.credential, r: '1' });
+  fetch(url, { method: 'POST', body: corpo, credentials: 'omit' })
+    .then(function (r) { if (!r.ok) throw new Error('codigo ' + r.status); return r.text(); })
+    .then(function (html) {
+      if (!/<html/i.test(html)) {
+        html = '<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RITA: seu painel</title></head><body>' + html + '</body></html>';
+      }
+      document.open(); document.write(html); document.close();
+    })
+    .catch(function () { document.getElementById('envio').submit(); });
 }
 </script>
 </body>
